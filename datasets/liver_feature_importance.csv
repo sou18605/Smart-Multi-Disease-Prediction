@@ -1,0 +1,12 @@
+Feature,Importance
+numerical__Alkaline_Phosphotase,0.1450431614143777
+numerical__Alamine_Aminotransferase,0.12541599401645911
+numerical__Aspartate_Aminotransferase,0.12274776922126195
+numerical__Age,0.1208180557970765
+numerical__Direct_Bilirubin,0.11505231300730018
+numerical__Total_Bilirubin,0.10087142290175838
+numerical__Albumin,0.08767536945477035
+numerical__Total_Protiens,0.08700230334899955
+numerical__Albumin_and_Globulin_Ratio,0.07394578572847771
+categorical__Gender_Female,0.011023876918797963
+categorical__Gender_Male,0.010403948190720715
