@@ -1,294 +1,329 @@
 
 import streamlit as st
+import pandas as pd
+import joblib
 
 # =====================================================
 # 1. PAGE CONFIGURATION
 # =====================================================
 
 st.set_page_config(
-    page_title="MediPredict AI | Healthcare Intelligence",
+    page_title="MediPredict AI",
     page_icon="🏥",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
+# =====================================================
+# 2. LOAD MODEL
+# =====================================================
+
+@st.cache_resource
+def load_diabetes_model():
+    return joblib.load("models/diabetes_model.pkl")
+
 
 # =====================================================
-# 2. CUSTOM PROFESSIONAL CSS
+# 3. PROFESSIONAL UI DESIGN
 # =====================================================
 
 st.markdown("""
 <style>
 
-/* Main application */
+/* GLOBAL */
 .stApp {
-    background: #0b1020;
+    background: #080d1a;
     color: #f1f5f9;
-    font-family: 'Inter', sans-serif;
 }
 
-/* Main content spacing */
 .block-container {
-    max-width: 1450px;
-    padding-top: 2.5rem;
-    padding-bottom: 2rem;
+    max-width: 1400px;
+    padding: 2.5rem 3rem 3rem 3rem;
 }
 
-/* Main headings */
 h1, h2, h3, h4 {
     color: #f8fafc !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.5px;
+    font-weight: 750 !important;
 }
 
-/* Paragraphs */
 p {
-    color: #aab6cc;
-    line-height: 1.7;
+    color: #aab7ce;
 }
 
-/* Sidebar */
+/* SIDEBAR */
 section[data-testid="stSidebar"] {
-    background: #111a30;
-    border-right: 1px solid #263450;
+    background: linear-gradient(180deg, #111a30, #0d1528);
+    border-right: 1px solid #263451;
 }
 
 section[data-testid="stSidebar"] .block-container {
-    padding-top: 2rem;
+    padding: 2rem 1.2rem;
 }
 
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] label {
-    color: #cbd5e1 !important;
-}
-
-/* Sidebar title */
-.sidebar-brand {
+.brand {
     font-size: 25px;
+    font-weight: 850;
+    color: #ffffff;
+}
+
+.brand-sub {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #8798b8;
+    margin-top: 5px;
+}
+
+.sidebar-line {
+    border-bottom: 1px solid #293750;
+    margin: 25px 0;
+}
+
+/* HERO */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(124, 58, 237, .30), transparent 35%),
+        linear-gradient(120deg, #17264a, #121a35 65%, #20204b);
+    border: 1px solid #34446b;
+    border-radius: 22px;
+    padding: 35px;
+    margin-bottom: 30px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.25);
+}
+
+.hero-tag {
+    color: #c4b5fd;
+    background: rgba(139,92,246,.14);
+    border: 1px solid rgba(167,139,250,.3);
+    display: inline-block;
+    border-radius: 30px;
+    padding: 7px 13px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.hero h1 {
+    font-size: 36px;
+    margin-top: 17px;
+    margin-bottom: 8px;
+}
+
+.hero p {
+    font-size: 14px;
+    max-width: 700px;
+    line-height: 1.8;
+}
+
+/* PAGE HEADER */
+.page-heading {
+    font-size: 29px;
     font-weight: 800;
     color: #ffffff;
     margin-bottom: 5px;
 }
 
-.sidebar-subtitle {
-    color: #8796b2;
-    font-size: 12px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+.page-subheading {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-bottom: 25px;
 }
 
-/* Navigation radio */
-div[data-testid="stRadio"] label {
-    background: transparent;
-    padding: 8px 10px;
-    border-radius: 9px;
-    transition: 0.2s;
-}
-
-/* Hero section */
-.hero {
-    background:
-        radial-gradient(circle at 85% 20%, #4934a6 0%, transparent 35%),
-        linear-gradient(120deg, #18264a, #111a35 65%, #20204b);
-    padding: 42px;
-    border-radius: 22px;
-    border: 1px solid #39466d;
-    margin-bottom: 30px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
-}
-
-.hero-tag {
-    display: inline-block;
-    background: rgba(139, 92, 246, 0.18);
-    border: 1px solid rgba(167, 139, 250, 0.35);
-    color: #c4b5fd;
-    padding: 7px 13px;
-    border-radius: 30px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    margin-bottom: 18px;
-}
-
-.hero h1 {
-    font-size: 36px;
-    margin: 0;
-    line-height: 1.3;
-}
-
-.hero p {
-    color: #bac7df;
-    font-size: 15px;
-    max-width: 700px;
-    margin-top: 14px;
-}
-
-/* Section heading */
-.section-heading {
-    font-size: 22px;
+/* SECTION HEADER */
+.section-title {
+    color: #f1f5f9;
+    font-size: 19px;
     font-weight: 750;
-    color: #f8fafc;
-    margin-top: 30px;
     margin-bottom: 5px;
 }
 
-.section-description {
+.section-subtitle {
     color: #8796b2;
     font-size: 13px;
     margin-bottom: 20px;
 }
 
-/* Metric cards */
+/* FORM CONTAINER */
+div[data-testid="stForm"] {
+    background: linear-gradient(145deg, #131f37, #101a2e);
+    border: 1px solid #304365;
+    border-radius: 18px;
+    padding: 25px 25px 20px 25px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.20);
+}
+
+/* INPUT LABELS */
+div[data-testid="stNumberInput"] label,
+div[data-testid="stTextInput"] label,
+div[data-testid="stSelectbox"] label {
+    color: #dce5f5 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+/* INPUT BOXES */
+div[data-testid="stNumberInput"] input,
+div[data-testid="stTextInput"] input {
+    background: #1b2944 !important;
+    color: #ffffff !important;
+    border: 1px solid #344766 !important;
+    border-radius: 9px !important;
+    min-height: 43px;
+}
+
+div[data-testid="stNumberInput"] input:focus,
+div[data-testid="stTextInput"] input:focus {
+    border: 1px solid #8b5cf6 !important;
+    box-shadow: 0 0 0 2px rgba(139,92,246,.15) !important;
+}
+
+/* FORM SUBMIT BUTTON */
+div[data-testid="stFormSubmitButton"] button {
+    width: 100%;
+    height: 49px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #7047e8, #3978e8);
+    color: white !important;
+    font-size: 15px;
+    font-weight: 750;
+    transition: .25s;
+    margin-top: 12px;
+}
+
+div[data-testid="stFormSubmitButton"] button:hover {
+    background: linear-gradient(100deg, #865ef4, #5594fa);
+    transform: translateY(-2px);
+}
+
+/* RESULT CARDS */
+.result-card {
+    border-radius: 17px;
+    padding: 24px;
+    margin-top: 18px;
+    border: 1px solid;
+}
+
+.result-positive {
+    background: linear-gradient(120deg, #3a1d32, #271b31);
+    border-color: #a34a70;
+}
+
+.result-negative {
+    background: linear-gradient(120deg, #123b36, #142e36);
+    border-color: #248b77;
+}
+
+.result-label {
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+    color: #cbd5e1;
+    text-transform: uppercase;
+}
+
+.result-value {
+    font-size: 25px;
+    font-weight: 850;
+    color: #ffffff;
+    margin-top: 10px;
+}
+
+.result-description {
+    color: #c1cbdc;
+    font-size: 13px;
+    margin-top: 8px;
+    line-height: 1.7;
+}
+
+/* INFO PANEL */
+.info-panel {
+    background: #151f34;
+    border: 1px solid #2b3c5a;
+    border-radius: 13px;
+    padding: 18px;
+    margin-top: 20px;
+}
+
+.info-panel p {
+    font-size: 12px;
+    margin-bottom: 0;
+    line-height: 1.7;
+}
+
+/* METRICS */
 div[data-testid="stMetric"] {
-    background: linear-gradient(145deg, #192541, #151e34);
-    border: 1px solid #293958;
-    border-radius: 16px;
-    padding: 22px;
-    min-height: 115px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.16);
+    background: linear-gradient(145deg, #192744, #131e34);
+    border: 1px solid #30415f;
+    border-radius: 15px;
+    padding: 20px;
 }
 
 div[data-testid="stMetricLabel"],
 div[data-testid="stMetricLabel"] p {
-    color: #9eacc7 !important;
-    font-size: 13px !important;
+    color: #aab7ce !important;
 }
 
 div[data-testid="stMetricValue"] {
     color: #ffffff !important;
-    font-size: 27px !important;
-    font-weight: 800 !important;
+    font-weight: 800;
 }
 
-/* Disease cards */
+/* DISEASE CARDS */
 .disease-card {
-    background: linear-gradient(145deg, #192541, #141e33);
-    border: 1px solid #2c3c5c;
-    border-radius: 18px;
-    padding: 25px;
-    min-height: 205px;
-    margin-bottom: 17px;
-    transition: all 0.25s ease;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.13);
+    background: linear-gradient(145deg, #192744, #121e34);
+    border: 1px solid #30415f;
+    border-radius: 17px;
+    padding: 23px;
+    margin-bottom: 16px;
+    min-height: 190px;
+    transition: .2s;
 }
 
 .disease-card:hover {
     border-color: #8b5cf6;
     transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(99,102,241,0.12);
 }
 
 .disease-icon {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #27365a;
-    border-radius: 13px;
-    font-size: 25px;
-    margin-bottom: 18px;
+    font-size: 28px;
+    margin-bottom: 13px;
 }
 
 .disease-card h3 {
     font-size: 18px;
-    margin-bottom: 9px;
 }
 
 .disease-card p {
-    color: #9eacc7;
     font-size: 13px;
-    margin-bottom: 15px;
+    line-height: 1.7;
 }
 
-.card-label {
-    display: inline-block;
-    color: #c4b5fd;
-    background: rgba(139,92,246,0.12);
-    border: 1px solid rgba(139,92,246,0.2);
-    border-radius: 20px;
-    padding: 5px 11px;
-    font-size: 11px;
-}
-
-/* Technology cards */
-.tech-card {
-    background: #17233b;
-    border: 1px solid #2b3b5a;
-    border-radius: 12px;
-    padding: 17px;
-    text-align: center;
-    color: #dbeafe;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 12px;
-}
-
-/* Information panel */
-.info-panel {
-    background: linear-gradient(120deg, #182b4b, #202047);
-    border: 1px solid #394b73;
-    padding: 22px;
-    border-radius: 15px;
-    margin-top: 20px;
-}
-
-.info-panel h3 {
-    margin-top: 0;
-    font-size: 17px;
-}
-
-.info-panel p {
-    margin-bottom: 0;
-    font-size: 13px;
-}
-
-/* Buttons */
+/* GENERAL BUTTON */
 .stButton > button {
-    background: linear-gradient(100deg, #6653d9, #3978e8);
+    background: linear-gradient(100deg, #7047e8, #3978e8);
     color: white !important;
     border: none;
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-weight: 650;
-    transition: 0.2s;
-}
-
-.stButton > button:hover {
-    background: linear-gradient(100deg, #7967ef, #528ef7);
-    border: none;
-    transform: translateY(-2px);
-}
-
-/* Inputs */
-.stTextInput input,
-.stNumberInput input,
-.stSelectbox div[data-baseweb="select"] {
-    background-color: #17233b;
-    color: white;
     border-radius: 9px;
 }
 
-/* Dividers */
+/* DIVIDER */
 hr {
-    border-color: #263450;
+    border-color: #283852;
 }
 
-/* Footer */
+/* FOOTER */
 .footer {
     text-align: center;
-    color: #65738f;
+    color: #72819c;
     font-size: 12px;
-    padding: 25px 0 5px 0;
-    border-top: 1px solid #263450;
+    padding: 25px;
     margin-top: 35px;
+    border-top: 1px solid #263451;
 }
 
-/* Hide default decoration */
-#MainMenu {
-    visibility: hidden;
-}
-
+/* HIDE DEFAULT FOOTER */
 footer {
     visibility: hidden;
 }
@@ -298,24 +333,21 @@ footer {
 
 
 # =====================================================
-# 3. SIDEBAR
+# 4. SIDEBAR NAVIGATION
 # =====================================================
 
 with st.sidebar:
 
     st.markdown("""
-    <div class="sidebar-brand">🏥 MediPredict AI</div>
-    <div class="sidebar-subtitle">Healthcare Intelligence</div>
+    <div class="brand">🏥 MediPredict AI</div>
+    <div class="brand-sub">HEALTHCARE INTELLIGENCE</div>
+    <div class="sidebar-line"></div>
     """, unsafe_allow_html=True)
-
-    st.write("")
-
-    st.markdown("---")
 
     st.markdown("### Navigation")
 
     page = st.radio(
-        "Go to",
+        "Navigation",
         [
             "Dashboard",
             "Diabetes Prediction",
@@ -327,287 +359,341 @@ with st.sidebar:
         label_visibility="collapsed"
     )
 
-    st.markdown("---")
+    st.markdown('<div class="sidebar-line"></div>',
+                unsafe_allow_html=True)
 
-    st.markdown("""
-    <div style="padding:10px 0;">
-        <div style="color:#8494b3;font-size:11px;">
-            APPLICATION VERSION
-        </div>
-        <div style="color:#e2e8f0;font-size:14px;font-weight:600;">
-            Version 1.0.0
-        </div>
-        <br>
-        <div style="color:#8494b3;font-size:11px;">
-            POWERED BY
-        </div>
-        <div style="color:#c4b5fd;font-size:13px;">
-            Python · Machine Learning · Streamlit
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.caption("APPLICATION VERSION")
+    st.write("Version 1.0.0")
+
+    st.caption("POWERED BY")
+    st.write("Python · Machine Learning · Streamlit")
 
 
 # =====================================================
-# 4. DASHBOARD
+# 5. DASHBOARD
 # =====================================================
 
 if page == "Dashboard":
 
-    # Hero section
     st.markdown("""
     <div class="hero">
-
-        <div class="hero-tag">
-            ✦ MACHINE LEARNING HEALTHCARE PLATFORM
-        </div>
-
-        <h1>
-            Smart Multi-Disease<br>
-            Prediction System
-        </h1>
-
+        <div class="hero-tag">✦ AI POWERED HEALTHCARE PLATFORM</div>
+        <h1>Smart Multi-Disease<br>Prediction System</h1>
         <p>
-            An intelligent healthcare analytics platform that
-            demonstrates machine learning-based prediction across
-            four major disease categories.
+            Explore an intelligent machine learning platform
+            designed to demonstrate prediction across four
+            major disease categories.
         </p>
-
     </div>
     """, unsafe_allow_html=True)
 
-    # Overview
+    st.markdown('<div class="section-title">Platform Overview</div>',
+                unsafe_allow_html=True)
+
     st.markdown(
-        '<div class="section-heading">Platform Overview</div>',
+        '<div class="section-subtitle">Your healthcare intelligence platform at a glance.</div>',
         unsafe_allow_html=True
     )
 
-    st.markdown(
-        '<div class="section-description">A quick overview of the project architecture.</div>',
-        unsafe_allow_html=True
-    )
+    c1, c2, c3, c4 = st.columns(4)
 
-    col1, col2, col3, col4 = st.columns(4)
+    c1.metric("Disease Modules", "04")
+    c2.metric("ML Models", "04")
+    c3.metric("Platform", "Python")
+    c4.metric("Interface", "Streamlit")
 
-    with col1:
-        st.metric("Disease Modules", "04", "Available")
+    st.markdown('<br>', unsafe_allow_html=True)
 
-    with col2:
-        st.metric("Prediction Models", "04", "Trained")
-
-    with col3:
-        st.metric("Technology", "Python", "ML Platform")
-
-    with col4:
-        st.metric("Interface", "Streamlit", "Web Application")
-
-    st.write("")
-
-    # Disease modules
-    st.markdown(
-        '<div class="section-heading">Prediction Modules</div>',
-        unsafe_allow_html=True
-    )
+    st.markdown('<div class="section-title">Prediction Modules</div>',
+                unsafe_allow_html=True)
 
     st.markdown(
-        '<div class="section-description">Explore the four machine learning prediction modules.</div>',
+        '<div class="section-subtitle">Explore the available disease prediction modules.</div>',
         unsafe_allow_html=True
     )
 
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.markdown("""
         <div class="disease-card">
             <div class="disease-icon">🩸</div>
             <h3>Diabetes Prediction</h3>
-            <p>
-                Analyze glucose, BMI, age and other health
-                parameters using a trained machine learning model.
-            </p>
-            <span class="card-label">Metabolic Health</span>
+            <p>Machine learning analysis using glucose, BMI, age
+            and other health parameters.</p>
         </div>
-        """, unsafe_allow_html=True)
 
-        st.markdown("""
         <div class="disease-card">
             <div class="disease-icon">🫘</div>
             <h3>Kidney Disease Prediction</h3>
-            <p>
-                Evaluate kidney-related health parameters through
-                a machine learning classification model.
-            </p>
-            <span class="card-label">Renal Health</span>
+            <p>Analysis of kidney-related health parameters.</p>
         </div>
         """, unsafe_allow_html=True)
 
     with col2:
-
         st.markdown("""
         <div class="disease-card">
             <div class="disease-icon">❤️</div>
             <h3>Heart Disease Prediction</h3>
-            <p>
-                Analyze cardiovascular parameters using
-                a trained Logistic Regression model.
-            </p>
-            <span class="card-label">Cardiovascular Health</span>
+            <p>Machine learning analysis of cardiovascular
+            health parameters.</p>
         </div>
-        """, unsafe_allow_html=True)
 
-        st.markdown("""
         <div class="disease-card">
             <div class="disease-icon">🧬</div>
             <h3>Liver Disease Prediction</h3>
-            <p>
-                Examine liver-related health parameters using
-                a trained Random Forest model.
-            </p>
-            <span class="card-label">Liver Health</span>
+            <p>Analysis of liver-related health parameters.</p>
         </div>
         """, unsafe_allow_html=True)
 
-    st.write("")
-
-    # Workflow
-    st.markdown(
-        '<div class="section-heading">How the Platform Works</div>',
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        '<div class="section-description">A simple machine learning prediction workflow.</div>',
-        unsafe_allow_html=True
-    )
-
-    step1, step2, step3, step4 = st.columns(4)
-
-    with step1:
-        st.markdown("""
-        <div class="tech-card">
-            <h2>01</h2>
-            Select Disease
-            <p>Choose a prediction module.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with step2:
-        st.markdown("""
-        <div class="tech-card">
-            <h2>02</h2>
-            Enter Data
-            <p>Provide the required parameters.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with step3:
-        st.markdown("""
-        <div class="tech-card">
-            <h2>03</h2>
-            ML Analysis
-            <p>The trained model processes inputs.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with step4:
-        st.markdown("""
-        <div class="tech-card">
-            <h2>04</h2>
-            View Result
-            <p>See the model prediction.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    # Technology section
-    st.markdown(
-        '<div class="section-heading">Technology Stack</div>',
-        unsafe_allow_html=True
-    )
-
-    tech1, tech2, tech3, tech4 = st.columns(4)
-
-    with tech1:
-        st.markdown('<div class="tech-card">🐍 Python</div>',
-                    unsafe_allow_html=True)
-
-    with tech2:
-        st.markdown('<div class="tech-card">📊 Pandas & NumPy</div>',
-                    unsafe_allow_html=True)
-
-    with tech3:
-        st.markdown('<div class="tech-card">🤖 Scikit-learn</div>',
-                    unsafe_allow_html=True)
-
-    with tech4:
-        st.markdown('<div class="tech-card">🌐 Streamlit</div>',
-                    unsafe_allow_html=True)
-
-    # Disclaimer
     st.markdown("""
     <div class="info-panel">
-        <h3>⚕️ Important Medical Disclaimer</h3>
-        <p>
-            This application is developed for academic and educational
-            purposes. Its machine learning outputs are experimental
-            predictions and must not be used as medical diagnoses or
-            for treatment decisions. Always consult a qualified
-            healthcare professional.
-        </p>
+        <h3>⚕️ Medical Disclaimer</h3>
+        <p>This application is an academic project. Its predictions
+        are experimental and must not be used as a medical diagnosis
+        or for treatment decisions.</p>
     </div>
     """, unsafe_allow_html=True)
 
 
 # =====================================================
-# 5. DISEASE PAGES
+# 6. DIABETES PREDICTION
 # =====================================================
 
 elif page == "Diabetes Prediction":
 
-    st.title("🩸 Diabetes Prediction")
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-tag">🩸 METABOLIC HEALTH ANALYSIS</div>
+        <h1>Diabetes Prediction</h1>
+        <p>
+            Enter the patient parameters below to generate
+            a machine learning-based prediction.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.write("Diabetes prediction module.")
+    st.markdown('<div class="section-title">Patient Information</div>',
+                unsafe_allow_html=True)
 
-    st.info("Standalone application: diabetes_app.py")
+    st.markdown(
+        '<div class="section-subtitle">Complete all eight fields to perform the prediction.</div>',
+        unsafe_allow_html=True
+    )
 
-    st.code("streamlit run diabetes_app.py", language="bash")
+    try:
 
+        model = load_diabetes_model()
 
-elif page == "Kidney Disease Prediction":
+        with st.form("diabetes_prediction_form"):
 
-    st.title("🫘 Kidney Disease Prediction")
+            st.markdown("#### Personal & Medical Parameters")
 
-    st.write("Kidney disease prediction module.")
+            col1, col2 = st.columns(2, gap="large")
 
-    st.info("Standalone application: kidney_app.py")
+            with col1:
 
-    st.code("streamlit run kidney_app.py", language="bash")
+                pregnancies = st.number_input(
+                    "Pregnancies",
+                    min_value=0,
+                    max_value=20,
+                    value=1,
+                    help="Number of previous pregnancies."
+                )
 
+                glucose = st.number_input(
+                    "Glucose Level (mg/dL)",
+                    min_value=0.0,
+                    max_value=300.0,
+                    value=120.0
+                )
 
-elif page == "Liver Disease Prediction":
+                blood_pressure = st.number_input(
+                    "Blood Pressure (mm Hg)",
+                    min_value=0.0,
+                    max_value=200.0,
+                    value=70.0
+                )
 
-    st.title("🧬 Liver Disease Prediction")
+                skin_thickness = st.number_input(
+                    "Skin Thickness (mm)",
+                    min_value=0.0,
+                    max_value=100.0,
+                    value=20.0
+                )
 
-    st.write("Liver disease prediction module.")
+            with col2:
 
-    st.info("Standalone application: liver_app.py")
+                insulin = st.number_input(
+                    "Insulin Level (mu U/ml)",
+                    min_value=0.0,
+                    max_value=1000.0,
+                    value=80.0
+                )
 
-    st.code("streamlit run liver_app.py", language="bash")
+                bmi = st.number_input(
+                    "BMI",
+                    min_value=0.0,
+                    max_value=100.0,
+                    value=25.0
+                )
 
+                diabetes_pedigree = st.number_input(
+                    "Diabetes Pedigree Function",
+                    min_value=0.0,
+                    max_value=3.0,
+                    value=0.5
+                )
 
-elif page == "Heart Disease Prediction":
+                age = st.number_input(
+                    "Age (years)",
+                    min_value=1,
+                    max_value=120,
+                    value=30
+                )
 
-    st.title("❤️ Heart Disease Prediction")
+            st.markdown("<br>", unsafe_allow_html=True)
 
-    st.write("Heart disease prediction module.")
+            submitted = st.form_submit_button(
+                "🔍  ANALYZE & PREDICT",
+                use_container_width=True
+            )
 
-    st.info("Standalone application: heart_app.py")
+        if submitted:
 
-    st.code("streamlit run heart_app.py", language="bash")
+            input_data = pd.DataFrame([{
+                "Pregnancies": pregnancies,
+                "Glucose": glucose,
+                "BloodPressure": blood_pressure,
+                "SkinThickness": skin_thickness,
+                "Insulin": insulin,
+                "BMI": bmi,
+                "DiabetesPedigreeFunction": diabetes_pedigree,
+                "Age": age
+            }])
+
+            zero_columns = [
+                "Glucose",
+                "BloodPressure",
+                "SkinThickness",
+                "Insulin",
+                "BMI"
+            ]
+
+            input_data[zero_columns] = input_data[
+                zero_columns
+            ].replace(0, float("nan"))
+
+            prediction = model.predict(input_data)[0]
+
+            st.markdown("---")
+
+            st.markdown(
+                '<div class="section-title">Analysis Result</div>',
+                unsafe_allow_html=True
+            )
+
+            if prediction == 1:
+
+                st.markdown("""
+                <div class="result-card result-positive">
+                    <div class="result-label">MODEL PREDICTION</div>
+                    <div class="result-value">⚠️ Diabetes Detected</div>
+                    <div class="result-description">
+                        The machine learning model classified this
+                        input as belonging to the diabetes-positive
+                        category. This is not a confirmed diagnosis.
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            else:
+
+                st.markdown("""
+                <div class="result-card result-negative">
+                    <div class="result-label">MODEL PREDICTION</div>
+                    <div class="result-value">✓ No Diabetes Detected</div>
+                    <div class="result-description">
+                        The machine learning model classified this
+                        input as belonging to the diabetes-negative
+                        category. This does not rule out diabetes.
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            st.markdown("""
+            <div class="info-panel">
+                <p>
+                    <b>Important:</b> This result is an experimental
+                    machine learning output for educational purposes.
+                    It is not a medical diagnosis. Consult a qualified
+                    healthcare professional for medical evaluation.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+
+    except FileNotFoundError:
+
+        st.error("Diabetes model not found. Check models/diabetes_model.pkl.")
+
+    except Exception as e:
+
+        st.error(f"Prediction error: {e}")
 
 
 # =====================================================
-# 6. ABOUT PROJECT
+# 7. KIDNEY DISEASE
+# =====================================================
+
+elif page == "Kidney Disease Prediction":
+
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-tag">🫘 RENAL HEALTH ANALYSIS</div>
+        <h1>Kidney Disease Prediction</h1>
+        <p>Kidney disease prediction module.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.info("Kidney prediction form will be integrated next.")
+
+
+# =====================================================
+# 8. LIVER DISEASE
+# =====================================================
+
+elif page == "Liver Disease Prediction":
+
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-tag">🧬 LIVER HEALTH ANALYSIS</div>
+        <h1>Liver Disease Prediction</h1>
+        <p>Liver disease prediction module.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.info("Liver prediction form will be integrated next.")
+
+
+# =====================================================
+# 9. HEART DISEASE
+# =====================================================
+
+elif page == "Heart Disease Prediction":
+
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-tag">❤️ CARDIOVASCULAR ANALYSIS</div>
+        <h1>Heart Disease Prediction</h1>
+        <p>Heart disease prediction module.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.info("Heart prediction form will be integrated next.")
+
+
+# =====================================================
+# 10. ABOUT PROJECT
 # =====================================================
 
 elif page == "About Project":
@@ -615,10 +701,10 @@ elif page == "About Project":
     st.markdown("""
     <div class="hero">
         <div class="hero-tag">ABOUT THE PLATFORM</div>
-        <h1>Building Smarter Healthcare<br>Experiences with AI</h1>
+        <h1>About MediPredict AI</h1>
         <p>
-            An academic machine learning project focused on
-            multi-disease prediction and healthcare data analysis.
+            An academic machine learning project exploring
+            healthcare data analysis and disease prediction.
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -626,45 +712,28 @@ elif page == "About Project":
     st.subheader("Project Description")
 
     st.write("""
-    The Smart Multi-Disease Prediction System is a Python-based
-    machine learning project designed to demonstrate the use of
-    classification algorithms on healthcare datasets.
-
-    It includes four independent prediction modules for diabetes,
-    kidney disease, liver disease and heart disease.
+    Smart Multi-Disease Prediction System is a Python-based
+    machine learning project developed to demonstrate the use
+    of classification algorithms on healthcare datasets.
     """)
-
-    st.divider()
 
     st.subheader("Technology Stack")
 
     col1, col2, col3 = st.columns(3)
 
-    with col1:
-        st.markdown('<div class="tech-card">Python</div>',
-                    unsafe_allow_html=True)
-        st.markdown('<div class="tech-card">Pandas</div>',
-                    unsafe_allow_html=True)
-        st.markdown('<div class="tech-card">NumPy</div>',
-                    unsafe_allow_html=True)
+    col1.markdown('<div class="disease-card">🐍 Python</div>',
+                  unsafe_allow_html=True)
+    col2.markdown('<div class="disease-card">📊 Pandas & NumPy</div>',
+                  unsafe_allow_html=True)
+    col3.markdown('<div class="disease-card">🤖 Scikit-learn</div>',
+                  unsafe_allow_html=True)
 
-    with col2:
-        st.markdown('<div class="tech-card">Scikit-learn</div>',
-                    unsafe_allow_html=True)
-        st.markdown('<div class="tech-card">Matplotlib</div>',
-                    unsafe_allow_html=True)
-        st.markdown('<div class="tech-card">Seaborn</div>',
-                    unsafe_allow_html=True)
-
-    with col3:
-        st.markdown('<div class="tech-card">Streamlit</div>',
-                    unsafe_allow_html=True)
-        st.markdown('<div class="tech-card">Joblib</div>',
-                    unsafe_allow_html=True)
-        st.markdown('<div class="tech-card">Machine Learning</div>',
-                    unsafe_allow_html=True)
-
-    st.divider()
+    col1.markdown('<div class="disease-card">📈 Matplotlib</div>',
+                  unsafe_allow_html=True)
+    col2.markdown('<div class="disease-card">🌐 Streamlit</div>',
+                  unsafe_allow_html=True)
+    col3.markdown('<div class="disease-card">🗃️ Joblib</div>',
+                  unsafe_allow_html=True)
 
     st.subheader("Machine Learning Algorithms")
 
@@ -673,26 +742,16 @@ elif page == "About Project":
     - Random Forest Classifier
     """)
 
-    st.subheader("Project Modules")
-
-    st.write("""
-    1. Diabetes Prediction
-    2. Kidney Disease Prediction
-    3. Liver Disease Prediction
-    4. Heart Disease Prediction
-    """)
-
 
 # =====================================================
-# 7. FOOTER
+# 11. FOOTER
 # =====================================================
 
 st.markdown("""
 <div class="footer">
     <b>MediPredict AI</b><br>
     Smart Multi-Disease Prediction System<br>
-    Built with Python · Machine Learning · Streamlit
-    <br><br>
-    Academic Project | Version 1.0.0
+    Healthcare Intelligence Platform<br><br>
+    Academic Project · Version 1.0.0
 </div>
 """, unsafe_allow_html=True)
